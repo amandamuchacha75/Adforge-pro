@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AdForge Pro — Revenue-Optimized Ad Generator</title>
+<style>
+  :root {
+    --bg:#0f1115; --surface:#171a21; --surface-2:#1e222b;
+    --text:#e8eaf0; --muted:#9aa3b2;
+    --accent:#5b8cff; --accent-2:#8f6bff; --good:#3ddc97; --warn:#ffb454;
+    --radius:14px;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+
+  nav { position:fixed; top:0; left:0; right:0; z-index:100; display:flex; justify-content:space-between; align-items:center; padding:1rem 5%; background:rgba(15,17,21,.85); backdrop-filter:blur(12px); border-bottom:1px solid rgba(255,255,255,.06); }
+  .logo { font-weight:700; font-size:1.2rem; color:var(--text); text-decoration:none; }
+  .logo span { background:linear-gradient(90deg,var(--accent),var(--accent-2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .nav-links { display:flex; gap:1.8rem; list-style:none; }
+  .nav-links a { color:var(--muted); text-decoration:none; font-size:.95rem; }
+  .nav-links a:hover { color:var(--text); }
+  .menu-btn { display:none; background:none; border:none; color:var(--text); font-size:1.5rem; cursor:pointer; }
+
+  .hero { min-height:60vh; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:8rem 5% 3rem;
+    background:radial-gradient(600px 400px at 70% 20%, rgba(143,107,255,.15), transparent), radial-gradient(500px 350px at 20% 80%, rgba(91,140,255,.15), transparent); }
+  .hero h1 { font-size:clamp(2.2rem,6vw,3.6rem); line-height:1.15; max-width:840px; }
+  .hero h1 em { font-style:normal; background:linear-gradient(90deg,var(--accent),var(--accent-2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .hero p { color:var(--muted); max-width:620px; margin:1.2rem 0 2rem; font-size:1.1rem; }
+  .btn { display:inline-block; padding:.85rem 2rem; border-radius:999px; border:none; cursor:pointer; font:inherit; font-weight:600;
+    background:linear-gradient(90deg,var(--accent),var(--accent-2)); color:#fff; text-decoration:none; transition:transform .2s, box-shadow .2s; }
+  .btn:hover { transform:translateY(-2px); box-shadow:0 10px 30px rgba(91,140,255,.35); }
+  .btn.ghost { background:var(--surface-2); border:1px solid rgba(255,255,255,.12); }
+  .btn:disabled { opacity:.5; cursor:wait; transform:none; }
+
+  section { padding:3.5rem 5%; max-width:1150px; margin:0 auto; }
+  .section-title { font-size:1.8rem; margin-bottom:.4rem; }
+  .section-sub { color:var(--muted); margin-bottom:2rem; }
+
+  .generator { display:grid; grid-template-columns:1fr 1.15fr; gap:2rem; align-items:start; }
+  @media (max-width:920px) { .generator { grid-template-columns:1fr; } }
+
+  .panel { background:var(--surface); border:1px solid rgba(255,255,255,.07); border-radius:var(--radius); padding:1.8rem; }
+  label { display:block; font-size:.85rem; color:var(--muted); margin:1rem 0 .35rem; }
+  label:first-child { margin-top:0; }
+  select,input,textarea { width:100%; padding:.75rem 1rem; border-radius:10px; font:inherit; background:var(--surface-2); border:1px solid rgba(255,255,255,.1); color:var(--text); }
+  select:focus,input:focus,textarea:focus { outline:2px solid var(--accent); border-color:transparent; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+  .row label { margin-top:1rem; }
+  .hint { font-size:.8rem; color:var(--muted); margin-top:.3rem; }
+  .status { margin-top:1rem; font-size:.85rem; color:var(--warn); min-height:1.2em; }
+  .status.ok { color:var(--good); }
+
+  .results { display:grid; gap:1.2rem; }
+  .ad-card { background:var(--surface); border:1px solid rgba(255,255,255,.07); border-radius:var(--radius); padding:1.5rem; position:relative; }
+  .ad-card h3 { font-size:1rem; margin-bottom:.15rem; }
+  .framework { display:inline-block; font-size:.72rem; color:var(--accent); background:rgba(91,140,255,.12); border:1px solid rgba(91,140,255,.3); padding:.15rem .6rem; border-radius:999px; margin-bottom:.8rem; }
+  .ad-card .headline { font-weight:700; font-size:1.12rem; margin-bottom:.5rem; }
+  .ad-card .body { color:var(--muted); font-size:.94rem; margin-bottom:.7rem; white-space:pre-line; }
+  .ad-card .cta { color:var(--accent); font-weight:600; }
+  .ad-card .tags { margin-top:.7rem; color:var(--muted); font-size:.85rem; }
+  .why { margin-top:.9rem; padding-top:.8rem; border-top:1px dashed rgba(255,255,255,.1); font-size:.82rem; color:var(--muted); }
+  .why strong { color:var(--warn); }
+  .copy-btn { position:absolute; top:1rem; right:1rem; background:var(--surface-2); border:1px solid rgba(255,255,255,.12); color:var(--muted); padding:.35rem .8rem; border-radius:8px; font-size:.8rem; cursor:pointer; }
+  .copy-btn:hover { color:var(--text); border-color:var(--accent); }
+  .copy-btn.copied { color:var(--good); border-color:var(--good); }
+  .empty { color:var(--muted); text-align:center; padding:3rem 1rem; border:1px dashed rgba(255,255,255,.15); border-radius:var(--radius); }
+
+  .target-box { background:var(--surface); border:1px solid rgba(255,255,255,.07); border-radius:var(--radius); padding:1.5rem; }
+  .target-box h4 { margin-bottom:.5rem; }
+  .target-box ul { margin:.4rem 0 .9rem 1.2rem; color:var(--muted); font-size:.92rem; }
+
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:1.5rem; }
+  .card { background:var(--surface); border:1px solid rgba(255,255,255,.06); border-radius:var(--radius); padding:1.8rem; }
+  .card .icon { font-size:1.6rem; margin-bottom:.6rem; }
+  .card h3 { margin-bottom:.4rem; }
+  .card p { color:var(--muted); font-size:.93rem; }
+
+  footer { text-align:center; padding:2.5rem 5%; color:var(--muted); font-size:.9rem; border-top:1px solid rgba(255,255,255,.06); }
+
+  @media (max-width:700px) {
+    .menu-btn { display:block; }
+    .nav-links { position:absolute; top:100%; left:0; right:0; flex-direction:column; background:var(--surface); border-bottom:1px solid rgba(255,255,255,.08); max-height:0; overflow:hidden; transition:max-height .3s; }
+    .nav-links.open { max-height:300px; }
+    .nav-links li { padding:1rem 5%; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="logo" href="#">AdForge <span>Pro</span></a>
+  <button class="menu-btn" aria-label="Toggle menu">☰</button>
+  <ul class="nav-links">
+    <li><a href="#generator">Generator</a></li>
+    <li><a href="#targeting">Targeting</a></li>
+    <li><a href="#features">Features</a></li>
+  </ul>
+</nav>
+
+<header class="hero">
+  <h1>Ads engineered for <em>maximum revenue</em>.</h1>
+  <p>Revenue-optimized ad copy for Meta, Pinterest & Google. Built on proven frameworks — PAS, AIDA, social proof, offer-stacking — and supercharged with live web research when you connect the AdForge backend.</p>
+  <a class="btn" href="#generator">Generate revenue-ready ads →</a>
+</header>
+
+<section id="generator">
+  <h2 class="section-title">Revenue Ad Generator</h2>
+  <p class="section-sub">Each run produces 3 variations, each using a different high-converting framework.</p>
+
+  <div class="generator">
+    <div class="panel">
+      <label for="platform">Ad platform</label>
+      <select id="platform">
+        <option value="meta">Meta — Facebook & Instagram</option>
+        <option value="pinterest">Pinterest</option>
+        <option value="google">Google — Search / PMax</option>
+      </select>
+
+      <label for="product">Product / offer</label>
+      <input id="product" type="text" placeholder="e.g. GlowUp Vitamin C Serum — $29, free shipping">
+
+      <label for="audience">Target audience</label>
+      <input id="audience" type="text" placeholder="e.g. women 28–45 interested in skincare, shop online">
+
+      <label for="benefit">Key benefit / promise</label>
+      <textarea id="benefit" rows="2" placeholder="e.g. visibly brighter skin in 14 days"></textarea>
+
+      <label for="proof">Proof points (optional)</label>
+      <input id="proof" type="text" placeholder="e.g. 4.8★ from 12,400 reviews, dermatologist tested">
+
+      <label for="research">Live web research (optional)</label>
+      <textarea id="research" rows="3" placeholder="Paste research snippets here — or set your backend URL below to fetch live."></textarea>
+      <div class="hint">Backend URL: <input id="backend" type="text" placeholder="https://your-backend.onrender.com" style="margin-top:.3rem"></div>
+      <button class="btn ghost" id="researchBtn" type="button" style="margin-top:.6rem; width:100%">🔎 Research product online</button>
+      <div class="status" id="status"></div>
+
+      <br>
+      <button class="btn" id="genBtn" style="width:100%">✨ Generate revenue-optimized ads</button>
+    </div>
+
+    <div>
+      <div class="results" id="results">
+        <div class="empty">Your 3 revenue-optimized ad variations will appear here.</div>
+      </div>
+      <br>
+      <div class="target-box" id="targeting" style="display:none">
+        <h4>🎯 Suggested targeting</h4>
+        <div id="targetContent"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <h2 class="section-title">Why these ads convert</h2>
+  <p class="section-sub">Every variation is built on a framework with a track record of revenue.</p>
+  <div class="cards">
+    <div class="card"><div class="icon">🧨</div><h3>PAS Framework</h3><p>Problem → Agitate → Solve. The highest-converting structure for cold audiences on Meta & Pinterest.</p></div>
+    <div class="card"><div class="icon">🔺</div><h3>AIDA</h3><p>Attention → Interest → Desire → Action. Classic funnel copy that works across all three platforms.</p></div>
+    <div class="card"><div class="icon">🌉</div><h3>Before–After–Bridge</h3><p>Shows the transformation, then positions your product as the bridge. Ideal for desire-driven niches.</p></div>
+    <div class="card"><div class="icon">📢</div><h3>Meta-optimized</h3><p>Primary text ≤ 125 chars before truncation, hook in line 1, CTA matched to conversion objective.</p></div>
+    <div class="card"><div class="icon">📌</div><h3>Pinterest-optimized</h3><p>Keyword-rich title & description (Pinterest is a search engine), benefit-led, saves-friendly.</p></div>
+    <div class="card"><div class="icon">🔍</div><h3>Google-optimized</h3><p>Responsive search ad format: multiple 30-char headlines & 90-char descriptions ready for RSA setup.</p></div>
+  </div>
+</section>
+
+<footer>© 2026 AdForge Pro. Frontend runs fully in your browser.</footer>
+
+<script>
+const menuBtn = document.querySelector('.menu-btn');
+const navLinks = document.querySelector('.nav-links');
+menuBtn.addEventListener('click', () => navLinks.classList.toggle('open'));
+navLinks.addEventListener('click', e => { if (e.target.tagName === 'A') navLinks.classList.remove('open'); });
+
+const $ = id => document.getElementById(id);
+const statusEl = $('status');
+const setStatus = (msg, ok=false) => { statusEl.textContent = msg; statusEl.className = 'status' + (ok ? ' ok' : ''); };
+
+// ---------- Live web research via backend ----------
+$('researchBtn').addEventListener('click', async () => {
+  const backend = $('backend').value.trim().replace(/\/$/, '');
+  const q = $('product').value.trim();
+  if (!q) return setStatus('Enter a product/offer first.');
+  if (!backend) return setStatus('Add your backend URL first (see server.py). It works free on Render/Railway.');
+  setStatus('Researching the web…');
+  $('researchBtn').disabled = true;
+  try {
+    const res = await fetch(backend + '/api/research', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ query: q + ' reviews benefits pricing target audience' })
+    });
+    if (!res.ok) throw new Error('backend error ' + res.status);
+    const data = await res.json();
+    $('research').value = (data.results || []).map(r => `• ${r.title}: ${r.snippet}`).join('\n').slice(0, 1500);
+    setStatus(`Found ${(data.results||[]).length} sources — research added to the box. ✓`, true);
+  } catch (e) {
+    setStatus('Could not reach backend: ' + e.message);
+  } finally { $('researchBtn').disabled = false; }
+});
+
+// ---------- Frameworks ----------
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const esc = s => { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; };
+const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+
+function build(platform, product, audience, benefit, proof, research) {
+  const p = product || 'this offer', aud = audience || 'people like you', ben = benefit || 'real results';
+  const pf = proof ? ` (${proof})` : '';
+  const kw = (research || '').split(/[^a-zA-Z0-9]+/).filter(w => w.length > 4).slice(0, 6);
+  const kwStr = kw.length ? kw.join(', ') : ben;
+  const ads = [];
+
+  if (platform === 'meta') {
+    ads.push({
+      fw: 'PAS', why: 'Cold audiences buy when a pain point is agitated before the solution appears.',
+      headline: `Still struggling with ${ben.toLowerCase()}?`,
+      body: `You're not alone — most ${aud} face this daily.\nEvery day without it costs you time, money and energy.\n${cap(p)} changes that: ${ben}${pf}.`,
+      cta: 'Shop Now'
+    });
+    ads.push({
+      fw: 'AIDA', why: 'AIDA moves scrollers through the full decision funnel in one ad.',
+      headline: `${cap(p)} — the ${ben} people can't stop talking about`,
+      body: `Built for ${aud}.\nImagine ${ben} — without the hassle.\nThat's exactly what ${p} delivers${pf}.`,
+      cta: 'Learn More'
+    });
+    ads.push({
+      fw: 'Before–After–Bridge', why: 'Transformation stories drive the strongest desire on Meta feed & reels.',
+      headline: `From frustration to ${ben}`,
+      body: `BEFORE: settling for less.\nAFTER: ${ben}, every single day.\nTHE BRIDGE: ${p}${pf}.`,
+      cta: 'Get Yours'
+    });
+  }
+
+  if (platform === 'pinterest') {
+    const tags = '#' + (p.replace(/[^a-zA-Z0-9]+/g, '') || 'musthave') + ' #' + ben.split(' ')[0].replace(/[^a-zA-Z]/gi,'') + ' #musthave #shopnow';
+    ads.push({
+      fw: 'Pinterest SEO', why: 'Pinterest is a search engine — keyword-rich descriptions get free organic traffic for months.',
+      headline: `${cap(p)}: ${ben} (${proof || 'loved by thousands'})`,
+      body: `Discover ${p} — the perfect pick for ${aud}. ${cap(ben)}.\n${kwStr ? 'Keywords: ' + kwStr + '.' : ''}\nSave this pin for later ✨`,
+      cta: '', tags
+    });
+    ads.push({
+      fw: 'PAS', why: 'Problem-first pins earn clicks from people actively searching for a fix.',
+      headline: `Struggling with ${ben.toLowerCase()}? Here's the fix`,
+      body: `${cap(p)} helps ${aud} finally get ${ben}${pf}.\nEasy to use, made to last. Tap to see why it's trending 📌`,
+      cta: '', tags
+    });
+    ads.push({
+      fw: 'Before–After–Bridge', why: 'Idea-pin style transformations get high save rates — saves compound reach.',
+      headline: `The ${ben} transformation everyone's saving`,
+      body: `BEFORE → AFTER with ${p}.\nMade for ${aud}.\n${cap(ben)} without the guesswork.\nSave this idea 📌`,
+      cta: '', tags
+    });
+  }
+
+  if (platform === 'google') {
+    const h = (s, max=30) => s.length > max ? s.slice(0, max-1) + '…' : s;
+    ads.push({
+      fw: 'RSA Set A', why: 'Google rotates RSA headlines — feed it 30-char variants mixing keywords & benefits.',
+      headline: h(`${p} — ${ben}`),
+      body: `Headlines:\n1. ${h(p)}\n2. ${h(ben)}\n3. ${h('For ' + aud)}\n4. ${h(proof || 'Top Rated')}\n5. ${h('Free Shipping')}\nDescriptions:\n1. ${(cap(p) + ' delivers ' + ben + '. ' + (proof || 'Trusted by customers') + '.').slice(0, 90)}\n2. ${('Made for ' + aud + '. ' + cap(ben) + ' — order today.').slice(0, 90)}`,
+      cta: '', tags: 'Tip: paste each numbered line into Google Ads RSA fields.'
+    });
+    ads.push({
+      fw: 'RSA Set B — Urgency', why: 'Urgency headlines lift CTR; higher CTR lowers CPC and raises impression share.',
+      headline: h(`Get ${ben} Now`),
+      body: `Headlines:\n1. ${h('Limited-Time Offer')}\n2. ${h(p)}\n3. ${h(cap(ben))}\n4. ${h('Shop ' + p.split(' ')[0])}\n5. ${h('Buy Online Today')}\nDescriptions:\n1. ${(cap(ben) + ' with ' + p + '. Offer ends soon.').slice(0, 90)}\n2. ${('Join thousands of happy customers. ' + (proof || '') ).slice(0, 90)}`,
+      cta: '', tags: 'Tip: pair with a countdown asset in Google Ads.'
+    });
+    ads.push({
+      fw: 'PMax Feed Text', why: 'Performance Max converts best with benefit-led asset text matched to search themes.',
+      headline: h(`${p} | ${ben}`),
+      body: `Business name: ${p.split(' ').slice(0,3).join(' ')}\nShort headline: ${h(cap(ben))}\nLong headline: ${h(p + ' — ' + ben + ' for ' + aud)}\nDescription: ${(cap(p) + ': ' + ben + ' for ' + aud + '. ' + (proof || '')).slice(0, 90)}`,
+      cta: '', tags: 'Tip: use as PMax asset group text in your campaign.'
+    });
+  }
+  return ads;
+}
+
+function targeting(platform, product, audience, benefit) {
+  const aud = audience || 'your audience';
+  const base = product.split(' ')[0];
+  if (platform === 'meta') return `<h4>🎯 Meta (Facebook/Instagram)</h4>
+    <ul><li><strong>Interests:</strong> ${aud}; related brands, magazines & creators in your niche</li>
+    <li><strong>Placements:</strong> Advantage+ (auto), Reels + Stories for cold traffic</li>
+    <li><strong>Pixel:</strong> optimize for Purchase, retarget ATC/IC 7–30 days</li></ul>`;
+  if (platform === 'pinterest') return `<h4>📌 Pinterest</h4>
+    <ul><li><strong>Keywords:</strong> "${benefit}", "${product}", "best ${base}", "how to ${benefit}"</li>
+    <li><strong>Interests:</strong> match ${aud} to Pinterest interest categories</li>
+    <li><strong>Format:</strong> standard pins 2:3 (1000×1500) + video pins for cold reach</li></ul>`;
+  return `<h4>🔍 Google</h4>
+    <ul><li><strong>Keywords:</strong> exact/phrase on "${product}", "${benefit}", "buy ${base} online"</li>
+    <li><strong>Negatives:</strong> free, DIY, cheap, used</li>
+    <li><strong>Bidding:</strong> Maximize Conversions w/ tCPA once you have 30+ conv/mo</li></ul>`;
+}
+
+// ---------- Generate ----------
+$('genBtn').addEventListener('click', () => {
+  const v = {
+    platform: $('platform').value,
+    product: $('product').value.trim(),
+    audience: $('audience').value.trim(),
+    benefit: $('benefit').value.trim(),
+    proof: $('proof').value.trim(),
+    research: $('research').value.trim()
+  };
+  const results = $('results');
+  results.innerHTML = '';
+  build(v.platform, v.product, v.audience, v.benefit, v.proof, v.research).forEach((ad, i) => {
+    const card = document.createElement('div');
+    card.className = 'ad-card';
+    card.style.opacity = 0;
+    const full = `${ad.headline}\n\n${ad.body}${ad.cta ? '\n\n' + ad.cta : ''}${ad.tags ? '\n\n' + ad.tags : ''}`;
+    card.innerHTML = `
+      <button class="copy-btn">Copy</button>
+      <h3>Variation ${i+1} · ${esc({meta:'Meta Ads',pinterest:'Pinterest',google:'Google Ads'}[v.platform])}</h3>
+      <div><span class="framework">${esc(ad.fw)}</span></div>
+      <div class="headline">${esc(ad.headline)}</div>
+      <div class="body">${esc(ad.body)}</div>
+      ${ad.cta ? `<div class="cta">→ ${esc(ad.cta)}</div>` : ''}
+      ${ad.tags ? `<div class="tags">${esc(ad.tags)}</div>` : ''}
+      <div class="why"><strong>Why it converts:</strong> ${esc(ad.why)}</div>`;
+    const btn = card.querySelector('.copy-btn');
+    btn.addEventListener('click', () => {
+      navigator.clipboard.writeText(full).then(() => {
+        btn.textContent = 'Copied ✓'; btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 1800);
+      });
+    });
+    results.appendChild(card);
+    setTimeout(() => { card.style.transition = 'opacity .5s'; card.style.opacity = 1; }, i * 130);
+  });
+  const tb = $('targeting');
+  tb.style.display = 'block';
+  $('targetContent').innerHTML = targeting(v.platform, v.product, v.audience, v.benefit);
+});
+</script>
+</body>
+</html>
